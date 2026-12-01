@@ -110,7 +110,7 @@ the app had been classified as a **payment facilitator**, and the reviewer read
 it as an integration with a payment gateway owned by someone else. Changes:
 
 - Capabilities: **Embedded** and **Online store** only (payment facilitator removed).
-- Renamed to **Credit Repayment Simulator** (handle `credit-repayment-simulator`)
+- Renamed to **Credit Repayment Simulator**
   everywhere merchants see it: listing, app config, admin page, privacy policy.
 - Listing copy reworded as an informational, display-only simulator; the
   feature image was re-rendered without the bank's name.
