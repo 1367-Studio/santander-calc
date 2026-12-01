@@ -1,4 +1,4 @@
-# Credit Repayment Simulator — Shopify app.
+# Simulo – Credit Simulator — Shopify app.
 #
 # The theme app extension (extensions/santander-calc) bundles the widget, and
 # the widget reads live rates from the Vercel app's /api/rate-card, so rates
@@ -6,11 +6,11 @@
 # served by the same Vercel app (web/app/shopify) — required for an App Store
 # listing, which extension-only apps can't have.
 #
-# Linked to the "Credit Repayment Simulator" app (1367 Studio) in the Shopify
+# Linked to the "Simulo – Credit Simulator" app (1367 Studio) in the Shopify
 # Dev Dashboard. Deploy with `npm run deploy`.
 
 client_id = "4633f83c88257455f6bc563f997fb4bc"
-name = "Credit Repayment Simulator"
+name = "Simulo – Credit Simulator"
 handle = "santander-credit-calculator"
 application_url = "https://santander-calc.vercel.app/shopify"
 embedded = true

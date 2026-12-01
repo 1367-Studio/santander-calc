@@ -120,3 +120,5 @@ it as an integration with a payment gateway owned by someone else. Changes:
   https://1367-studio.github.io/santander-calc/app-store/credit-repayment-simulator-screencast.mp4
   (served by GitHub Pages from `main`). The admin captures are new; the storefront
   footage is reused from the first video, cropped to the storefront only.
+- Shopify's AI listing check then flagged "Credit Repayment Simulator" as too
+  generic (4.1), so the app is now **Simulo – Credit Simulator**.

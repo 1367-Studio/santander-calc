@@ -43,10 +43,10 @@ function page() {
   <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
   <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Credit Repayment Simulator</title>
+  <title>Simulo – Credit Simulator</title>
 </head>
 <body>
-  <s-page heading="Credit Repayment Simulator">
+  <s-page heading="Simulo – Credit Simulator">
     <s-banner id="status" tone="info">Connecting to your store…</s-banner>
 
     <s-section heading="Show the repayment schedule on your product pages">
