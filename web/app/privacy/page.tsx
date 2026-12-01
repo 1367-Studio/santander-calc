@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — Santander Credit Calculator",
-  description: "How the Santander Credit Calculator (website widget and Shopify app) handles data.",
+  title: "Privacy policy — Credit Repayment Simulator",
+  description: "How the Credit Repayment Simulator (website widget and Shopify app) handles data.",
   robots: { index: true },
 };
 
-const UPDATED = "13 November 2026";
+const UPDATED = "1 December 2026";
 
 export default function Privacy() {
   return (
     <main className="wrap" style={{ maxWidth: 760, padding: "64px 0 96px", lineHeight: 1.65 }}>
-      <p className="eyebrow">Santander Credit Calculator</p>
+      <p className="eyebrow">Credit Repayment Simulator</p>
       <h1 style={{ fontSize: 40, lineHeight: 1.1, margin: "0 0 8px" }}>Privacy policy</h1>
       <p className="muted">Last updated: {UPDATED}</p>
 
       <p>
-        This policy covers the Santander Credit Calculator: the Shopify app, the website widget (script tag and React component) and this
+        This policy covers the Credit Repayment Simulator: the Shopify app, the website widget (script tag and React component) and this
         website. They are published and operated by <strong>1367 Studio</strong> (“we”).
       </p>
 
@@ -63,7 +63,7 @@ export default function Privacy() {
       <h2>Credit applications</h2>
       <p>
         The calculator shows a simulation only. It does not collect applications, credit details or identity documents. If a shopper applies
-        for credit, that happens directly with Santander under its own privacy policy.
+        for credit, that happens directly with the lender under its own privacy policy.
       </p>
 
       <h2>Your rights and contact</h2>

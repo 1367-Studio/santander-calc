@@ -102,3 +102,17 @@ No account needed. Instructions for the reviewer:
 
 Screenshot 1 (a copy of the feature image) was removed. The listing has 3:
 pop-up on a product page, cart drawer button, German legal text.
+
+## Resubmission — 1 December 2026
+
+The first submission was paused (reference 150890) under requirement 5.3.1:
+the app had been classified as a **payment facilitator**, and the reviewer read
+it as an integration with a payment gateway owned by someone else. Changes:
+
+- Capabilities: **Embedded** and **Online store** only (payment facilitator removed).
+- Renamed to **Credit Repayment Simulator** (handle `credit-repayment-simulator`)
+  everywhere merchants see it: listing, app config, admin page, privacy policy.
+- Listing copy reworded as an informational, display-only simulator; the
+  feature image was re-rendered without the bank's name.
+- Testing instructions now open with a classification note: not a payment app,
+  no gateway integration, nothing added to checkout, no transactions or data.

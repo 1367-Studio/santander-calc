@@ -43,15 +43,15 @@ function page() {
   <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
   <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Santander Credit Calculator</title>
+  <title>Credit Repayment Simulator</title>
 </head>
 <body>
-  <s-page heading="Santander Credit Calculator">
+  <s-page heading="Credit Repayment Simulator">
     <s-banner id="status" tone="info">Connecting to your store…</s-banner>
 
     <s-section heading="Show the repayment schedule on your product pages">
       <s-paragraph>
-        Add the calculator to your theme so shoppers can see what paying for an item with Santander’s revolving credit costs each month:
+        Add the simulator to your theme so shoppers can see an informational repayment schedule for paying for an item with revolving credit:
         the full schedule, the TAEG, the legal notice and the mandatory warning. The amount follows the selected variant and quantity.
       </s-paragraph>
       <s-stack direction="inline" gap="base">
@@ -71,7 +71,7 @@ function page() {
     <s-section heading="Rates">
       <s-paragraph id="rates">Loading the rates in force…</s-paragraph>
       <s-paragraph>
-        Santander publishes the rates itself. Changes reach your store within a minute, with nothing to update on your side.
+        Rates are maintained centrally. Changes reach your store within a minute, with nothing to update on your side.
       </s-paragraph>
     </s-section>
 
