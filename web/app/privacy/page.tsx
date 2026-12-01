@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — Simulo – Credit Simulator",
-  description: "How the Simulo – Credit Simulator (website widget and Shopify app) handles data.",
+  title: "Privacy policy — Simulo",
+  description: "How Simulo – Credit Simulator (website widget and Shopify app) handles data.",
   robots: { index: true },
 };
 
@@ -16,7 +16,7 @@ export default function Privacy() {
       <p className="muted">Last updated: {UPDATED}</p>
 
       <p>
-        This policy covers the Simulo – Credit Simulator: the Shopify app, the website widget (script tag and React component) and this
+        This policy covers Simulo – Credit Simulator: the Shopify app, the website widget (script tag and React component) and this
         website. They are published and operated by <strong>1367 Studio</strong> (“we”).
       </p>
 
