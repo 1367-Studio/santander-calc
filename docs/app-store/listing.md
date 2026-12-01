@@ -116,3 +116,7 @@ it as an integration with a payment gateway owned by someone else. Changes:
   feature image was re-rendered without the bank's name.
 - Testing instructions now open with a classification note: not a payment app,
   no gateway integration, nothing added to checkout, no transactions or data.
+- New reviewer screencast (2:09), with the new name and no bank branding:
+  https://1367-studio.github.io/santander-calc/app-store/credit-repayment-simulator-screencast.mp4
+  (served by GitHub Pages from `main`). The admin captures are new; the storefront
+  footage is reused from the first video, cropped to the storefront only.
