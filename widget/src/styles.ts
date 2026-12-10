@@ -46,10 +46,15 @@ button { font: inherit; }
   position: fixed; inset: 0; z-index: 2147483000;
   display: flex; align-items: center; justify-content: center;
   padding: 24px;
+  /* the overlay is a <dialog>: drop the user-agent box so it fills the viewport */
+  box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; color: inherit; overflow: visible;
   background: rgb(10 12 20 / .55);
   backdrop-filter: blur(3px);
   animation: sc-fade .2s ease both;
 }
+.overlay:not([open]) { display: none; }
+.overlay::backdrop { background: transparent; }
 .overlay.is-closing { animation: sc-fade .16s ease reverse both; }
 .overlay.is-closing .panel { animation: sc-rise .16s ease reverse both; }
 

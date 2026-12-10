@@ -150,7 +150,7 @@ export class SantanderCalcElement extends HTMLElement {
     this.#root.innerHTML = `
       <style>${css}</style>
       <button class="trigger" part="button" type="button" aria-haspopup="dialog">${ICON_CAL}<span class="trigger-text"></span></button>
-      <div class="overlay" part="overlay" hidden></div>
+      <dialog class="overlay" part="overlay"></dialog>
       <section class="panel" part="panel" role="dialog" aria-modal="true" aria-labelledby="sc-title" tabindex="-1">
         <div class="warning" role="note">${ICON_INFO}<span class="warning-text"></span></div>
         <header class="head" part="header">
@@ -225,6 +225,11 @@ export class SantanderCalcElement extends HTMLElement {
     this.#el.close.addEventListener("click", () => this.close());
     this.#el.overlay.addEventListener("mousedown", (e) => {
       if (e.target === this.#el.overlay) this.close();
+    });
+    // Escape on the dialog itself: animate out through close() instead of the native close.
+    this.#el.overlay.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      this.close();
     });
     this.#el.panel.addEventListener("keydown", (e) => this.#onKeydown(e));
     this.#el.input.addEventListener("input", () => {
@@ -312,7 +317,17 @@ export class SantanderCalcElement extends HTMLElement {
     this.#restoreFocus = (document.activeElement as HTMLElement) ?? null;
     this.#el.overlay.appendChild(this.#el.panel);
     this.#el.overlay.classList.remove("is-closing");
-    this.#el.overlay.hidden = false;
+    // A modal <dialog> renders in the top layer: full-screen and above everything,
+    // even when the button sits inside a theme's own modal (Horizon's cart drawer is
+    // a <dialog>, whose box would otherwise clip a position:fixed overlay).
+    const dialog = this.#el.overlay as HTMLDialogElement;
+    if (typeof dialog.showModal === "function") {
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute("open", "");
+      }
+    } else dialog.setAttribute("open", "");
     if (this.mode === "open") this.#el.trigger.hidden = true;
     this.#restoreOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
@@ -322,7 +337,9 @@ export class SantanderCalcElement extends HTMLElement {
 
   #teardownModal() {
     this.#isOpen = false;
-    this.#el.overlay.hidden = true;
+    const dialog = this.#el.overlay as HTMLDialogElement;
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    dialog.removeAttribute("open");
     this.#el.overlay.classList.remove("is-closing");
     document.documentElement.style.overflow = this.#restoreOverflow;
     if (this.mode === "open") {
