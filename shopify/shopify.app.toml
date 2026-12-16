@@ -38,3 +38,10 @@ automatically_update_urls_on_dev = false
 # Shopify-managed installation: no OAuth callback is used, but a redirect URL
 # on the app's own domain is still required.
 redirect_urls = [ "https://santander-calc.vercel.app/api/auth" ]
+
+[network_access]
+# Every external server the storefront code (theme app extension) contacts.
+# santander-calc-boot.js / santander-calc.js are served by Shopify; the widget
+# fetches the rate card from the Vercel app. No external links, so no
+# allowed_navigation_hosts. Required for public apps since 8 December 2026.
+allowed_sources = ["https://santander-calc.vercel.app"]
