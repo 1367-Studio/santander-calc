@@ -20,6 +20,14 @@ embedded = true
 # and the storefront's own /cart.js.
 scopes = ""
 
+[access.admin]
+# The app page reads and saves its settings (an app-data metafield) through
+# App Bridge direct API access, from the merchant's browser. Our servers make
+# no Admin API calls, so the IP allowlist in the Dev Dashboard is set to
+# "Block all external requests" (requirement 3.1.3).
+direct_api_mode = "online"
+embedded_app_direct_api_access = true
+
 [webhooks]
 api_version = "2027-01"
 

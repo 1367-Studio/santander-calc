@@ -10,6 +10,10 @@ import { SHOPIFY_API_KEY } from "@/lib/shopify-session";
  * itself (managed installation, no scopes), so there is no OAuth callback:
  * App Bridge hands this page a session token, which /api/shopify/session
  * verifies before any store-specific link is shown.
+ *
+ * Storefront settings are read and saved from the browser with App Bridge
+ * direct API access (shopify.app.toml → [access.admin]). Our servers make no
+ * Admin API calls, so the app's IP allowlist blocks all external requests.
  */
 
 const SHOP_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i;
@@ -162,10 +166,38 @@ function page() {
         if (v >= 0) preview.setAttribute("amount", String(v));
       });
 
-      try {
-        const res = await fetch("/api/shopify/settings");
+      // Settings are an app-data metafield on the app installation, which the
+      // theme app extension reads as app.metafields.simulo.settings. They are
+      // read and written with App Bridge direct API access, from this page,
+      // so our servers never call the Admin API and the app's IP allowlist
+      // can block every external request.
+      const GQL = "shopify:admin/api/2026-10/graphql.json";
+      const DEFAULTS = { enabled: true, language: "auto", primary: "#EC0000", label: "" };
+      const LANGS = ["auto", "fr", "nl", "en", "de"];
+      const valid = (o) => {
+        if (!o || typeof o !== "object") return null;
+        if (typeof o.enabled !== "boolean") return null;
+        if (!LANGS.includes(o.language)) return null;
+        if (typeof o.primary !== "string" || !/^#[0-9a-f]{6}$/i.test(o.primary)) return null;
+        if (typeof o.label !== "string" || o.label.trim().length > 40) return null;
+        return { enabled: o.enabled, language: o.language, primary: o.primary.toUpperCase(), label: o.label.trim() };
+      };
+      const gql = async (query, variables) => {
+        const res = await fetch(GQL, { method: "POST", body: JSON.stringify({ query, variables }) });
         if (!res.ok) throw new Error(String(res.status));
-        show((await res.json()).settings);
+        const body = await res.json();
+        if (body.errors && body.errors.length) throw new Error(body.errors.map((e) => e.message).join("; "));
+        return body.data;
+      };
+      const READ = 'query { currentAppInstallation { id metafield(namespace: "simulo", key: "settings") { jsonValue } } }';
+      const WRITE = "mutation Save($metafields: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $metafields) { metafields { id } userErrors { field message } } }";
+      let installationId = null;
+
+      try {
+        const data = await gql(READ);
+        installationId = data.currentAppInstallation.id;
+        const stored = data.currentAppInstallation.metafield ? data.currentAppInstallation.metafield.jsonValue : null;
+        show(valid(Object.assign({}, DEFAULTS, stored || {})) || DEFAULTS);
         syncPreview();
         fields.forEach((f) => f.removeAttribute("disabled"));
       } catch (e) {
@@ -177,13 +209,13 @@ function page() {
         const btn = $("save");
         btn.setAttribute("loading", "");
         try {
-          const res = await fetch("/api/shopify/settings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ settings: read() }),
+          const settings = valid(read());
+          if (!settings || !installationId) throw new Error("invalid");
+          const data = await gql(WRITE, {
+            metafields: [{ ownerId: installationId, namespace: "simulo", key: "settings", type: "json", value: JSON.stringify(settings) }],
           });
-          if (!res.ok) throw new Error(String(res.status));
-          show((await res.json()).settings);
+          if (data.metafieldsSet.userErrors.length) throw new Error(data.metafieldsSet.userErrors[0].message);
+          show(settings);
           shopify.toast.show("Settings saved. Your storefront uses them now.");
         } catch (e) {
           shopify.toast.show("Couldn’t save your settings. Check the colour and label, then try again.", { isError: true });
