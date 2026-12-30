@@ -20,6 +20,8 @@ async function cartTotal(): Promise<number> {
   const r = await fetch(`${root()}cart.js`, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error(`cart.js HTTP ${r.status}`);
   const cart = await r.json();
+  // Never pass another currency off as euros: the rate card is EUR only.
+  if (cart.currency && String(cart.currency).toUpperCase() !== "EUR") throw new Error(`cart currency ${cart.currency} is not EUR`);
   return (cart.total_price || 0) / 100;
 }
 

@@ -8,6 +8,14 @@
  */
 type Calc = HTMLElement & { open(): Promise<void> };
 
+/**
+ * The simulator only knows the lender's EUR rate card. The blocks already skip
+ * rendering outside EUR (Liquid); this also covers themes that switch currency
+ * without a reload and HTML served from a cache.
+ */
+const activeCurrency = (window as { Shopify?: { currency?: { active?: string } } }).Shopify?.currency?.active;
+const inEuros = !activeCurrency || activeCurrency.toUpperCase() === "EUR";
+
 const current = document.currentScript as HTMLScriptElement | null;
 const bundleUrl = current?.src.replace("santander-calc-boot.js", "santander-calc.js") ?? "";
 let loading: Promise<unknown> | null = null;
@@ -31,13 +39,13 @@ const host = (e: Event) => (e.target as Element | null)?.closest?.("santander-ca
 
 // Warm up on intent, open on click.
 for (const type of ["pointerover", "focusin", "touchstart"]) {
-  document.addEventListener(type, (e) => host(e) && void load(), { passive: true, capture: true });
+  document.addEventListener(type, (e) => inEuros && host(e) && void load(), { passive: true, capture: true });
 }
 document.addEventListener(
   "click",
   (e) => {
     const el = host(e);
-    if (!el || customElements.get("santander-calc")) return;
+    if (!el || !inEuros || customElements.get("santander-calc")) return;
     e.preventDefault();
     void load().then(() => el.open());
   },
@@ -81,6 +89,10 @@ function watchDrawer(cfg: DrawerConfig) {
 }
 
 function boot() {
+  if (!inEuros) {
+    document.querySelectorAll<HTMLElement>("santander-calc").forEach((el) => (el.hidden = true));
+    return;
+  }
   if (document.querySelector("santander-calc[mode='inline']")) void load();
   const cfg = document.getElementById("santander-calc-drawer");
   if (cfg?.textContent) {

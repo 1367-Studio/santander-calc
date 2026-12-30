@@ -18,12 +18,16 @@
         assign label = 'Voir l’échéancier'
     endcase
   endif
+
+  # EUR only, like the app block: no drawer button when prices aren't in euros.
+  assign sc_currency = cart.currency.iso_code | default: shop.currency
 -%}
 {%- comment -%}
   Cart drawers can't host app blocks, so this embed hands a config to
   santander-calc-boot.js, which places a "see schedule" button just above the
   drawer's checkout button(s) whenever the drawer renders.
 {%- endcomment -%}
+{%- if sc_currency == 'EUR' -%}
 <script type="application/json" id="santander-calc-drawer">
   {
     "selector": {{ block.settings.selector | json }},
@@ -36,6 +40,7 @@
     }
   }
 </script>
+{%- endif -%}
 
 {% schema %}
 {
