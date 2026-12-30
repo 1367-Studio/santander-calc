@@ -42,12 +42,44 @@ function page() {
   <meta name="shopify-api-key" content="${SHOPIFY_API_KEY}">
   <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
   <script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+  <script src="/v2/santander-calc.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulo – Credit Simulator</title>
 </head>
 <body>
   <s-page heading="Simulo – Credit Simulator">
     <s-banner id="status" tone="info">Connecting to your store…</s-banner>
+
+    <s-section heading="Storefront settings">
+      <s-paragraph>
+        These settings apply to every Simulo block and to the cart drawer button. A block can still override the language, colour or label in the theme editor.
+      </s-paragraph>
+      <s-stack gap="base">
+        <s-switch id="set-enabled" label="Show the simulator on my storefront" details="When off, no Simulo button or schedule appears to shoppers." disabled></s-switch>
+        <s-select id="set-language" label="Default language" details="Used by blocks set to “Same as the store”." disabled>
+          <s-option value="auto">Same as the store</s-option>
+          <s-option value="fr">French</s-option>
+          <s-option value="nl">Dutch</s-option>
+          <s-option value="en">English</s-option>
+          <s-option value="de">German</s-option>
+        </s-select>
+        <s-color-field id="set-primary" label="Accent colour" value="#EC0000" disabled></s-color-field>
+        <s-text-field id="set-label" label="Button label" placeholder="Default: “Voir l’échéancier”, “Schema bekijken”…" maxlength="40" disabled></s-text-field>
+        <s-stack direction="inline" gap="base">
+          <s-button id="save" variant="primary" disabled>Save</s-button>
+        </s-stack>
+      </s-stack>
+    </s-section>
+
+    <s-section heading="Preview">
+      <s-paragraph>
+        Try the simulator with your settings and current rates. This is what shoppers see when they open the schedule.
+      </s-paragraph>
+      <s-number-field id="preview-amount" label="Amount to simulate (€)" value="699.95" min="0" step="0.01"></s-number-field>
+      <s-box padding-block-start="base">
+        <santander-calc id="preview" mode="inline" amount="699.95" lang="en" primary="#EC0000"></santander-calc>
+      </s-box>
+    </s-section>
 
     <s-section heading="Show the repayment schedule on your product pages">
       <s-paragraph>
@@ -77,8 +109,8 @@ function page() {
 
     <s-section heading="Settings and help">
       <s-paragraph>
-        Language (FR, NL, EN, DE), accent colour, button label and inline or pop-up display are set in the block’s settings in the theme editor.
-        The app reads no customer or order data. Questions: <s-link href="mailto:contact@1367studio.com">contact@1367studio.com</s-link>.
+        Each block can also be set to show the schedule in a pop-up or directly in the page, in its settings in the theme editor.
+        The simulator appears only when your store shows prices in euros (EUR). The app reads no customer or order data. Questions: <s-link href="mailto:contact@1367studio.com">contact@1367studio.com</s-link>.
       </s-paragraph>
     </s-section>
   </s-page>
@@ -97,6 +129,68 @@ function page() {
         status.setAttribute("tone", "critical");
         status.textContent = "We couldn’t verify your session. Reload the page from your Shopify admin.";
       }
+
+      // ── Storefront settings (saved as an app-data metafield on the store) ──
+      const $ = (id) => document.getElementById(id);
+      const fields = ["set-enabled", "set-language", "set-primary", "set-label", "save"].map($);
+      const preview = $("preview");
+      const read = () => ({
+        enabled: !!$("set-enabled").checked,
+        language: $("set-language").value || "auto",
+        primary: (($("set-primary").value || "#EC0000") + "").toUpperCase(),
+        label: (($("set-label").value || "") + "").trim(),
+      });
+      const show = (s) => {
+        $("set-enabled").checked = s.enabled;
+        $("set-language").value = s.language;
+        $("set-primary").value = s.primary;
+        $("set-label").value = s.label;
+      };
+      const syncPreview = () => {
+        const s = read();
+        preview.setAttribute("lang", s.language === "auto" ? "en" : s.language);
+        preview.setAttribute("primary", s.primary);
+        if (s.label) preview.setAttribute("label", s.label); else preview.removeAttribute("label");
+        preview.style.opacity = s.enabled ? "1" : "0.4";
+      };
+      ["set-enabled", "set-language", "set-primary", "set-label"].forEach((id) => {
+        $(id).addEventListener("change", syncPreview);
+        $(id).addEventListener("input", syncPreview);
+      });
+      $("preview-amount").addEventListener("input", (e) => {
+        const v = parseFloat(String(e.currentTarget.value).replace(",", "."));
+        if (v >= 0) preview.setAttribute("amount", String(v));
+      });
+
+      try {
+        const res = await fetch("/api/shopify/settings");
+        if (!res.ok) throw new Error(String(res.status));
+        show((await res.json()).settings);
+        syncPreview();
+        fields.forEach((f) => f.removeAttribute("disabled"));
+      } catch (e) {
+        $("save").setAttribute("disabled", "");
+        shopify.toast.show("Couldn’t load your settings. Reload the page to try again.", { isError: true });
+      }
+
+      $("save").addEventListener("click", async () => {
+        const btn = $("save");
+        btn.setAttribute("loading", "");
+        try {
+          const res = await fetch("/api/shopify/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ settings: read() }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          show((await res.json()).settings);
+          shopify.toast.show("Settings saved. Your storefront uses them now.");
+        } catch (e) {
+          shopify.toast.show("Couldn’t save your settings. Check the colour and label, then try again.", { isError: true });
+        } finally {
+          btn.removeAttribute("loading");
+        }
+      });
 
       try {
         const card = await (await fetch("/api/rate-card")).json();

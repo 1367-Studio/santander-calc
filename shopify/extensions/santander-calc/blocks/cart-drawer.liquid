@@ -1,10 +1,30 @@
 {%- liquid
+  # Merchant defaults saved in the app (admin page → app-data metafield).
+  # A block's own setting wins; the app settings fill in the defaults.
+  assign sc_app = app.metafields.simulo.settings.value
+  assign sc_enabled = true
+  if sc_app.enabled == false
+    assign sc_enabled = false
+  endif
+
   assign lang = request.locale.iso_code
   if block.settings.language != 'auto'
     assign lang = block.settings.language
+  elsif sc_app.language != blank and sc_app.language != 'auto'
+    assign lang = sc_app.language
   endif
 
-  assign label = block.settings.label
+  assign primary = block.settings.primary | append: '' | downcase
+  if primary == '#ec0000' and sc_app.primary != blank
+    assign primary = sc_app.primary | downcase
+  endif
+
+  assign custom_label = block.settings.label
+  if custom_label == blank and sc_app.label != blank
+    assign custom_label = sc_app.label
+  endif
+
+  assign label = custom_label
   if label == blank
     assign lang_short = lang | slice: 0, 2
     case lang_short
@@ -27,15 +47,15 @@
   santander-calc-boot.js, which places a "see schedule" button just above the
   drawer's checkout button(s) whenever the drawer renders.
 {%- endcomment -%}
-{%- if sc_currency == 'EUR' -%}
+{%- if sc_currency == 'EUR' and sc_enabled -%}
 <script type="application/json" id="santander-calc-drawer">
   {
     "selector": {{ block.settings.selector | json }},
     "label": {{ label | json }},
     "attrs": {
       "lang": {{ lang | json }},
-      "primary": {{ block.settings.primary | json }},
-      "label": {{ block.settings.label | json }},
+      "primary": {{ primary | json }},
+      "label": {{ custom_label | json }},
       "width": "100%"
     }
   }

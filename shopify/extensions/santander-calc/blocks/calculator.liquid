@@ -1,10 +1,30 @@
 {%- liquid
+  # Merchant defaults saved in the app (admin page → app-data metafield).
+  # A block's own setting wins; the app settings fill in the defaults.
+  assign sc_app = app.metafields.simulo.settings.value
+  assign sc_enabled = true
+  if sc_app.enabled == false
+    assign sc_enabled = false
+  endif
+
   assign lang = request.locale.iso_code
   if block.settings.language != 'auto'
     assign lang = block.settings.language
+  elsif sc_app.language != blank and sc_app.language != 'auto'
+    assign lang = sc_app.language
   endif
 
-  assign label = block.settings.label
+  assign primary = block.settings.primary | append: '' | downcase
+  if primary == '#ec0000' and sc_app.primary != blank
+    assign primary = sc_app.primary | downcase
+  endif
+
+  assign custom_label = block.settings.label
+  if custom_label == blank and sc_app.label != blank
+    assign custom_label = sc_app.label
+  endif
+
+  assign label = custom_label
   if label == blank
     assign lang_short = lang | slice: 0, 2
     case lang_short
@@ -28,7 +48,7 @@
   assign sc_currency = cart.currency.iso_code | default: shop.currency
 -%}
 
-{%- if sc_currency == 'EUR' -%}
+{%- if sc_currency == 'EUR' and sc_enabled -%}
 {%- if source == 'product' -%}
   {%- assign variant = product.selected_or_first_available_variant -%}
   <santander-calc
@@ -40,14 +60,14 @@
     amount="{{ variant.price | divided_by: 100.0 }}"
     lang="{{ lang }}"
     mode="{{ block.settings.mode }}"
-    primary="{{ block.settings.primary }}"
-    {% if block.settings.label != blank %}label="{{ block.settings.label | escape }}"{% endif %}
+    primary="{{ primary }}"
+    {% if custom_label != blank %}label="{{ custom_label | escape }}"{% endif %}
     {% if block.settings.full_width %}width="100%"{% endif %}
     {% if block.settings.full_width %}style="display:block"{% endif %}
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.mode == 'button' -%}
-      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;width:{% if block.settings.full_width %}100%{% else %}auto{% endif %};min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:{{ block.settings.primary }};color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer">
+      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;width:{% if block.settings.full_width %}100%{% else %}auto{% endif %};min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:{{ primary }};color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer">
         {{- label | escape -}}
       </button>
     {%- endif -%}
@@ -58,14 +78,14 @@
     amount="{{ cart.total_price | divided_by: 100.0 }}"
     lang="{{ lang }}"
     mode="{{ block.settings.mode }}"
-    primary="{{ block.settings.primary }}"
-    {% if block.settings.label != blank %}label="{{ block.settings.label | escape }}"{% endif %}
+    primary="{{ primary }}"
+    {% if custom_label != blank %}label="{{ custom_label | escape }}"{% endif %}
     {% if block.settings.full_width %}width="100%"{% endif %}
     {% if block.settings.full_width %}style="display:block"{% endif %}
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.mode == 'button' -%}
-      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;width:{% if block.settings.full_width %}100%{% else %}auto{% endif %};min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:{{ block.settings.primary }};color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer">
+      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;width:{% if block.settings.full_width %}100%{% else %}auto{% endif %};min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:{{ primary }};color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer">
         {{- label | escape -}}
       </button>
     {%- endif -%}
@@ -73,7 +93,11 @@
 {%- endif -%}
 {%- elsif request.design_mode -%}
   <div {{ block.shopify_attributes }} style="padding:12px 14px;border:1px dashed #b5b5b5;border-radius:8px;font:inherit;font-size:14px;line-height:1.45;color:#444;background:#fafafa">
-    <strong>Simulo – Credit Simulator</strong> is hidden: it only shows repayment schedules when the store displays prices in euros (EUR), and this preview uses {{ sc_currency }}. Shoppers browsing in another currency don't see the block.
+    {%- if sc_enabled -%}
+      <strong>Simulo – Credit Simulator</strong> is hidden: it only shows repayment schedules when the store displays prices in euros (EUR), and this preview uses {{ sc_currency }}. Shoppers browsing in another currency don't see the block.
+    {%- else -%}
+      <strong>Simulo – Credit Simulator</strong> is turned off in the app (Apps → Simulo → Storefront settings), so shoppers don't see this block.
+    {%- endif -%}
   </div>
 {%- endif -%}
 
